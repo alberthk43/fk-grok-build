@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fault 系统文档</title>
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<div class="layout">
+<details class="toc-panel" open>
+<summary>&#30446;&#24405;</summary>
+<a class="home" href="index.html">&#8593; &#25991;&#26723;&#39318;&#39029;</a>
+<ul>
+<li><a href="#fault-系统文档" id="toc-fault-系统文档">Fault 系统文档</a>
+<ul>
+<li><a href="#contents" id="toc-contents">Contents</a></li>
+</ul></li>
+</ul>
+</details>
+<main class="content">
+<h1 id="fault-系统文档">Fault 系统文档</h1>
+<p>本仓库是 <strong>Grok Build</strong>(<code>grok</code>)—— SpaceXAI
+的终端 AI coding agent,以 Rust workspace 形式组织(约 70+
+crate)。它以全屏 TUI 运行,能理解代码库、编辑文件、执行 shell 命令、检索
+web,并管理 long-running task;同时支持
+interactive、headless(脚本/CI)以及经由 Agent Client Protocol (ACP) 嵌入
+editor 三种运行方式。</p>
+<blockquote>
+<p>说明:本文档中「Fault
+系统」即指本仓库(<code>fk-grok-build</code>)承载的 Grok Build
+软件整体。</p>
+</blockquote>
+<h2 id="contents">Contents</h2>
+<ul>
+<li><a
+href="architecture/directory-structure.html">软件目录结构(第一版·概述)</a>
+—— 仓库整体布局与各 crate 分组的大概描述。</li>
+<li><a href="architecture/architecture.html">整体架构与 crate
+引用关系</a> —— 分层架构格式 + 核心 crate 真实依赖关系图(D2)。</li>
+</ul>
+</main>
+</div>
+</body>
+</html>

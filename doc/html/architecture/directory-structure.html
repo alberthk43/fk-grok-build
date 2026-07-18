@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>软件目录结构(第一版 · 概述)</title>
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<div class="layout">
+<details class="toc-panel" open>
+<summary>&#30446;&#24405;</summary>
+<a class="home" href="../index.html">&#8593; &#25991;&#26723;&#39318;&#39029;</a>
+<ul>
+<li><a href="#软件目录结构第一版--概述"
+id="toc-软件目录结构第一版--概述">软件目录结构(第一版 · 概述)</a>
+<ul>
+<li><a href="#顶层布局" id="toc-顶层布局">顶层布局</a></li>
+<li><a href="#核心闭包readme-点名的主-crate"
+id="toc-核心闭包readme-点名的主-crate">核心闭包(README 点名的主
+crate)</a></li>
+<li><a href="#cratescodegen-的功能分组概述"
+id="toc-cratescodegen-的功能分组概述"><code>crates/codegen</code>
+的功能分组(概述)</a></li>
+<li><a href="#cratescommon跨层共享-leaf-crate"
+id="toc-cratescommon跨层共享-leaf-crate"><code>crates/common</code>(跨层共享
+leaf crate)</a></li>
+<li><a href="#cratesbuild-与-prodmc"
+id="toc-cratesbuild-与-prodmc"><code>crates/build</code> 与
+<code>prod/mc</code></a></li>
+<li><a href="#third_partyvendored"
+id="toc-third_partyvendored"><code>third_party/</code>(vendored)</a></li>
+<li><a href="#术语glossary"
+id="toc-术语glossary">术语(Glossary)</a></li>
+<li><a href="#备注" id="toc-备注">备注</a></li>
+</ul></li>
+</ul>
+</details>
+<main class="content">
+<h1 id="软件目录结构第一版--概述">软件目录结构(第一版 · 概述)</h1>
+<p>本页给出 Fault 系统(Grok
+Build)软件目录结构的<strong>大概描述</strong>。它是一个 Cargo
+workspace,绝大多数代码位于 <code>crates/</code> 下,按功能拆分为约 70+
+个小 crate,由 composition-root 的 <code>xai-grok-pager-bin</code>
+汇聚构建出 <code>grok</code> 二进制。</p>
+<h2 id="顶层布局">顶层布局</h2>
+<pre><code>fk-grok-build/
+├── Cargo.toml            # workspace 清单(GENERATED,视为只读;改动请改各 crate 自己的 Cargo.toml)
+├── Cargo.lock
+├── rust-toolchain.toml   # 固定 Rust toolchain 版本
+├── clippy.toml           # 仓库级 clippy 配置
+├── rustfmt.toml          # 仓库级 rustfmt 配置
+├── bin/
+│   └── protoc            # dotslash launcher,供 proto codegen 使用
+├── crates/               # 第一方源码主体
+│   ├── codegen/          # CLI/TUI/agent 主 crate 闭包(绝大部分代码)
+│   ├── common/           # 跨层复用的共享 leaf crate
+│   └── build/            # 构建期辅助 crate(proto 生成等)
+├── prod/
+│   └── mc/               # 少量 product 侧共享 leaf crate
+├── third_party/          # vendored 上游源码(Mermaid 图渲染栈)
+├── README.md
+├── LICENSE / SECURITY.md / CONTRIBUTING.md
+└── THIRD-PARTY-NOTICES</code></pre>
+<h2 id="核心闭包readme-点名的主-crate">核心闭包(README 点名的主
+crate)</h2>
+<p>这几个是 README「Repository
+layout」直接点名的主干,构成运行时的骨架:</p>
+<table>
+<thead>
+<tr>
+<th>Crate</th>
+<th>职责</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>crates/codegen/xai-grok-pager-bin</code></td>
+<td>composition root,构建出 <code>xai-grok-pager</code>(官方发行为
+<code>grok</code>)二进制</td>
+</tr>
+<tr>
+<td><code>crates/codegen/xai-grok-pager</code></td>
+<td>TUI:scrollback、prompt、modal、渲染</td>
+</tr>
+<tr>
+<td><code>crates/codegen/xai-grok-shell</code></td>
+<td>agent runtime + leader / stdio / headless 入口</td>
+</tr>
+<tr>
+<td><code>crates/codegen/xai-grok-tools</code></td>
+<td>tool 实现(terminal、file edit、search 等)</td>
+</tr>
+<tr>
+<td><code>crates/codegen/xai-grok-workspace</code></td>
+<td>host filesystem、VCS、执行、checkpoint</td>
+</tr>
+</tbody>
+</table>
+<h2 id="cratescodegen-的功能分组概述"><code>crates/codegen</code>
+的功能分组(概述)</h2>
+<p><code>codegen</code> 目录下的众多 crate
+大致可按职责归类如下(为第一版粗分,便于建立整体印象):</p>
+<ul>
+<li><p><strong>入口 / 组合根 · Entry &amp; composition</strong>
+<code>xai-grok-pager-bin</code>、<code>xai-grok-shell</code>(leader/stdio/headless
+入口)、<code>xai-grok-shell-base</code>、<code>xai-grok-shell-session-support</code></p></li>
+<li><p><strong>TUI / 渲染 · Terminal UI &amp; rendering</strong>
+<code>xai-grok-pager</code>、<code>xai-grok-pager-minimal</code>、<code>xai-grok-pager-render</code>、<code>xai-grok-pager-pty-harness</code>、<code>xai-ratatui-inline</code>、<code>xai-ratatui-textarea</code>、<code>xai-grok-markdown</code>、<code>xai-grok-markdown-core</code>、<code>xai-grok-mermaid</code>、<code>xai-tty-utils</code>、<code>ptyctl</code>
+/ <code>ptyctl-cli</code></p></li>
+<li><p><strong>Agent 运行时 · Agent runtime</strong>
+<code>xai-grok-agent</code>、<code>xai-agent-lifecycle</code>、<code>xai-chat-state</code>、<code>xai-prompt-queue</code>、<code>xai-grok-subagent-resolution</code></p></li>
+<li><p><strong>工具体系 · Tools</strong>
+<code>xai-grok-tools</code>、<code>xai-grok-tools-api</code></p></li>
+<li><p><strong>Workspace / 宿主环境 · Host &amp; VCS</strong>
+<code>xai-grok-workspace</code>、<code>xai-grok-workspace-client</code>、<code>xai-grok-workspace-types</code>、<code>xai-fast-worktree</code>、<code>xai-file-utils</code>、<code>xai-fsnotify</code>、<code>xai-gix-status</code>、<code>xai-hunk-tracker</code>、<code>xai-codebase-graph</code></p></li>
+<li><p><strong>配置 / 环境 / 路径 · Config, env &amp; paths</strong>
+<code>xai-grok-config</code>、<code>xai-grok-config-types</code>、<code>xai-grok-env</code>、<code>xai-grok-paths</code>、<code>xai-grok-shared</code></p></li>
+<li><p><strong>模型 / 采样 · Model &amp; sampling</strong>
+<code>xai-grok-models</code>、<code>xai-grok-sampler</code>、<code>xai-grok-sampling-types</code>、<code>xai-token-estimation</code></p></li>
+<li><p><strong>认证 / 密钥 / 网络 · Auth, secrets &amp; HTTP</strong>
+<code>xai-grok-auth</code>、<code>xai-grok-secrets</code>、<code>xai-grok-http</code></p></li>
+<li><p><strong>扩展生态:MCP / plugin / hook · Extensibility</strong>
+<code>xai-grok-mcp</code>、<code>xai-grok-plugin-marketplace</code>、<code>xai-grok-hooks</code>、<code>xai-hooks-plugins-types</code>、<code>xai-acp-lib</code>(Agent
+Client Protocol)</p></li>
+<li><p><strong>记忆 / 持久化 · Memory &amp; persistence</strong>
+<code>xai-grok-memory</code>、<code>xai-sqlite-journal</code></p></li>
+<li><p><strong>可观测性 / 遥测 · Telemetry &amp; observability</strong>
+<code>xai-grok-telemetry</code>、<code>xai-mixpanel</code>、<code>xai-tracing-macros</code>、<code>xai-crash-handler</code></p></li>
+<li><p><strong>沙箱 / 系统 · Sandbox &amp; system</strong>
+<code>xai-grok-sandbox</code>、<code>xai-system-power</code></p></li>
+<li><p><strong>周边 / 基础设施 · Misc &amp; infra</strong>
+<code>xai-grok-announcements</code>、<code>xai-grok-update</code>、<code>xai-grok-version</code>、<code>xai-grok-voice</code>、<code>xai-grok-test-support</code></p></li>
+</ul>
+<h2
+id="cratescommon跨层共享-leaf-crate"><code>crates/common</code>(跨层共享
+leaf crate)</h2>
+<p><code>xai-circuit-breaker</code>、<code>xai-computer-hub-core</code>
+/ <code>xai-computer-hub-mcp-adapter</code> /
+<code>xai-computer-hub-sdk</code>、<code>xai-grok-compaction</code>、<code>xai-interjection-core</code>、<code>xai-test-utils</code>、<code>xai-tool-protocol</code>
+/ <code>xai-tool-runtime</code> /
+<code>xai-tool-types</code>、<code>xai-tracing</code>。</p>
+<h2 id="cratesbuild-与-prodmc"><code>crates/build</code> 与
+<code>prod/mc</code></h2>
+<ul>
+<li><code>crates/build/xai-proto-build</code> —— 构建期 proto
+代码生成。</li>
+<li><code>prod/mc/cli-chat-proxy-types</code> —— product 侧 chat proxy
+的共享类型。</li>
+</ul>
+<h2 id="third_partyvendored"><code>third_party/</code>(vendored)</h2>
+<p>Mermaid
+图渲染栈的上游源码移植:<code>dagre_rust</code>、<code>graphlib_rust</code>、<code>mermaid-to-svg</code>、<code>ordered_hashmap</code>(附
+<code>NOTICE</code> / <code>README.md</code>)。保持各自原始
+license。</p>
+<h2 id="术语glossary">术语(Glossary)</h2>
+<ul>
+<li><strong>ACP</strong>(Agent Client Protocol):client 与 agent
+之间通信的协议。TUI、IDE 插件、headless 等前端都作为 client,通过 ACP 与
+leader 进程里的 agent 对话(发起会话、提交
+prompt、接收流式更新等)。本仓库中由 <code>xai-acp-lib</code>
+实现,是「表现层 ↔︎ 运行时枢纽」之间的统一接口。</li>
+</ul>
+<h2 id="备注">备注</h2>
+<ul>
+<li>根 <code>Cargo.toml</code>
+由工具<strong>生成</strong>,应视为只读;需要改依赖/lint 时改对应 crate 的
+<code>Cargo.toml</code>。</li>
+<li>用户指南另随 pager crate
+提供:<code>crates/codegen/xai-grok-pager/docs/user-guide/</code>。</li>
+<li>本页为第一版概述,后续可对各分组补充数据流、crate
+依赖关系图(D2)等细节。</li>
+</ul>
+</main>
+</div>
+</body>
+</html>

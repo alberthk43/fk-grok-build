@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>整体架构与 crate 引用关系</title>
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<div class="layout">
+<details class="toc-panel" open>
+<summary>&#30446;&#24405;</summary>
+<a class="home" href="../index.html">&#8593; &#25991;&#26723;&#39318;&#39029;</a>
+<ul>
+<li><a href="#整体架构与-crate-引用关系"
+id="toc-整体架构与-crate-引用关系">整体架构与 crate 引用关系</a>
+<ul>
+<li><a href="#一主要架构格式分层--composition-root"
+id="toc-一主要架构格式分层--composition-root">一、主要架构格式:分层 +
+composition-root</a></li>
+<li><a href="#二核心-crate-引用关系图真实边"
+id="toc-二核心-crate-引用关系图真实边">二、核心 crate
+引用关系图(真实边)</a></li>
+<li><a href="#三与目录结构的对应"
+id="toc-三与目录结构的对应">三、与目录结构的对应</a></li>
+</ul></li>
+</ul>
+</details>
+<main class="content">
+<h1 id="整体架构与-crate-引用关系">整体架构与 crate 引用关系</h1>
+<p>本页说明 Fault 系统(Grok
+Build)的<strong>主要架构格式</strong>,并给出核心 crate
+之间<strong>真实的引用关系图</strong>(边由各 <code>Cargo.toml</code>
+的内部依赖抽取而来,共 75 个内部 crate、257 条内部依赖边)。</p>
+<h2 id="一主要架构格式分层--composition-root">一、主要架构格式:分层 +
+composition-root</h2>
+<p>整体是经典的 <strong>composition-root +
+严格分层(layered)</strong>:依赖方向<strong>始终自上而下</strong>,上层依赖下层,下层不反向依赖上层;顶端由一个组合根
+crate 把所有依赖“装配”成最终二进制。<code>xai-grok-shell</code>
+是把各功能子系统串联起来的<strong>运行时枢纽</strong>(扇出最高,45),而
+<code>config</code> / <code>version</code> / <code>tty-utils</code> /
+<code>tool-*</code> 等是被最多 crate 复用的<strong>地基</strong>。</p>
+<div class="d2-diagram wide"><img src="../assets/d-architecture-0.svg" style="width:1705px;max-width:none;height:auto" alt="d-architecture-0"></div>
+
+<p><strong>一句话说明</strong>:<code>pager-bin</code> 装配一切 → TUI
+(<code>pager</code>) 负责人机交互 → 交互驱动运行时 <code>shell</code> →
+<code>shell</code> 调度 agent / tools / workspace 等子系统 →
+所有子系统共同复用底层地基。</p>
+<h2 id="二核心-crate-引用关系图真实边">二、核心 crate
+引用关系图(真实边)</h2>
+<p>下图为<strong>核心 crate 的真实依赖</strong>(箭头 <code>A → B</code>
+表示 A 依赖 B)。为保持可读,<code>version</code> / <code>config</code> /
+<code>telemetry</code> / <code>tty-utils</code> 这类被几乎所有 crate
+引用的地基,统一归入右下角 <strong>Foundation</strong>
+簇,不再逐条画细线。</p>
+<div class="d2-diagram wide"><img src="../assets/d-architecture-1.svg" style="width:1817px;max-width:none;height:auto" alt="d-architecture-1"></div>
+
+<p><strong>读图要点(简明)</strong>:</p>
+<ul>
+<li><strong><code>shell</code>
+是中枢</strong>:几乎所有功能子系统都由它拉起并编排(agent、tools、workspace、mcp、memory、模型层)。</li>
+<li><strong><code>workspace</code> 承担第二枢纽</strong>:除底层文件/VCS
+外,它还反向用到 agent / mcp / tools,是“把工具作用到工程上”的落点。</li>
+<li><strong>tool
+三件套是最底层契约</strong>:<code>tool-types → tool-protocol → tool-runtime</code>,被
+tools / mcp / workspace 共同依赖,统一了工具的类型与调用协议。</li>
+<li><strong>无环、单向向下</strong>:上层(bin/pager)→ 枢纽(shell)→ 子系统
+→ 地基,没有反向依赖,便于独立编译与替换。</li>
+</ul>
+<h2 id="三与目录结构的对应">三、与目录结构的对应</h2>
+<p>本页的分层是对 <a href="directory-structure.html">软件目录结构</a>
+中各功能分组的<strong>依赖视角</strong>呈现:目录结构回答“有哪些
+crate、各是干什么的”,本页回答“它们<strong>谁依赖谁</strong>、整体如何装配运行”。</p>
+</main>
+</div>
+</body>
+</html>
